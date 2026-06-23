@@ -142,7 +142,7 @@ export async function performUpdate(
   await replaceApp(destPath)
 
   // Step 6: Relaunch
-  sendProgress('relaunching', 100, 'Relaunching HelloAI...')
+  sendProgress('relaunching', 100, 'Relaunching PM-OS...')
   // Small delay so the UI can show the status
   await new Promise((r) => setTimeout(r, 1000))
   relaunchApp()

@@ -58,7 +58,7 @@ export default function AppSettingsForm() {
       <SettingsSection title="App Version">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '8px 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-            <span style={{ color: 'var(--text-secondary)' }}>HelloAI Version</span>
+            <span style={{ color: 'var(--text-secondary)' }}>PM-OS Version</span>
             <span style={{ fontWeight: 600 }}>{versionInfo?.version || '...'}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>

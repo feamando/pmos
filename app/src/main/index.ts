@@ -92,7 +92,7 @@ if (!gotTheLock) {
     const trayIcon = nativeImage.createFromPath(trayIconPath)
     trayIcon.setTemplateImage(true)
     tray = new Tray(trayIcon)
-    tray.setToolTip('HelloAI')
+    tray.setToolTip('PM-OS')
     updateTrayMenu()
 
     tray.on('click', () => {
@@ -108,7 +108,7 @@ if (!gotTheLock) {
 
     const healthy = latestStatuses.filter((s) => s.status === 'healthy').length
     const configured = latestStatuses.filter((s) => s.status !== 'unknown').length
-    const tooltipText = configured > 0 ? `HelloAI — ${healthy}/${configured} connections healthy` : 'HelloAI'
+    const tooltipText = configured > 0 ? `PM-OS — ${healthy}/${configured} connections healthy` : 'PM-OS'
     tray.setToolTip(tooltipText)
 
     const statusItems: Electron.MenuItemConstructorOptions[] = latestStatuses
@@ -127,7 +127,7 @@ if (!gotTheLock) {
         : 'Sync: not started'
 
     const template: Electron.MenuItemConstructorOptions[] = [
-      { label: 'Open HelloAI', click: () => { mainWindow?.show(); mainWindow?.focus() } },
+      { label: 'Open PM-OS', click: () => { mainWindow?.show(); mainWindow?.focus() } },
       { type: 'separator' },
       ...(statusItems.length > 0 ? [...statusItems, { type: 'separator' as const }] : []),
       { label: syncLabel, enabled: false },
