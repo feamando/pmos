@@ -25,7 +25,7 @@ export default function ConnectionCard({ connection, onClick }: ConnectionCardPr
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        background: 'white',
+        background: '#0a1929',
         cursor: 'pointer',
         opacity: (active || health.status === 'healthy') ? 1 : 0.6,
         transition: 'box-shadow 0.15s, opacity 0.15s',

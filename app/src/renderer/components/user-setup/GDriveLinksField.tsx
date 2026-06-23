@@ -19,7 +19,7 @@ export default function GDriveLinksField({ urls, onChange }: GDriveLinksFieldPro
         fontWeight: 600,
         color: 'var(--text-primary)',
         marginBottom: 8,
-        fontFamily: "'Source Sans Pro', sans-serif",
+        fontFamily: "'Inter', sans-serif",
       }}>
         Google Drive File Links
       </label>
@@ -47,11 +47,12 @@ export default function GDriveLinksField({ urls, onChange }: GDriveLinksFieldPro
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  background: '#ffffff',
-                  border: `1px solid ${invalid ? '#ef4444' : '#cccccc'}`,
+                  background: '#0a1929',
+                  border: `1px solid ${invalid ? '#ef4444' : '#ff008844'}`,
+                  color: '#ffffff',
                   borderRadius: 4,
                   fontSize: 14,
-                  fontFamily: "'Source Sans Pro', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   boxSizing: 'border-box' as const,
                   outline: 'none',
                 }}

@@ -89,7 +89,7 @@ export default function AppSettingsForm() {
               fontWeight: 600,
               cursor: isUpdating ? 'not-allowed' : 'pointer',
               opacity: isUpdating ? 0.7 : 1,
-              fontFamily: "'Source Sans Pro', sans-serif",
+              fontFamily: "'Krub', sans-serif",
               width: '100%',
             }}
           >

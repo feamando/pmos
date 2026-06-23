@@ -22,10 +22,12 @@ export default function TokenField({ value, onChange, placeholder, disabled }: T
         style={{
           width: '100%',
           padding: '10px 40px 10px 12px',
-          border: '1px solid #ddd',
+          border: '1px solid #ff008844',
+          background: '#0a1929',
+          color: '#ffffff',
           borderRadius: 'var(--radius)',
           fontSize: 14,
-          fontFamily: "'Source Sans Pro', sans-serif",
+          fontFamily: "'Inter', sans-serif",
           boxSizing: 'border-box',
           opacity: disabled ? 0.5 : 1,
         }}

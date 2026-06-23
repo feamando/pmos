@@ -112,8 +112,8 @@ export default function SyncSettingsForm() {
                 onChange={(e) => handleInterval('gatherIntervalMinutes', Number(e.target.value))}
                 style={{
                   width: '100%', padding: '8px 12px', fontSize: 13, borderRadius: 4,
-                  border: '1px solid var(--border)', background: 'white',
-                  fontFamily: "'Source Sans Pro', sans-serif",
+                  border: '1px solid var(--border)', background: 'var(--bg-muted)', color: 'var(--text-primary)',
+                  fontFamily: "'Krub', sans-serif",
                 }}
               >
                 {GATHER_OPTIONS.map((opt) => (
@@ -165,8 +165,8 @@ export default function SyncSettingsForm() {
                   onChange={(e) => handleInterval('synthesizeIntervalMinutes', Number(e.target.value))}
                   style={{
                     width: '100%', padding: '8px 12px', fontSize: 13, borderRadius: 4,
-                    border: '1px solid var(--border)', background: 'white',
-                    fontFamily: "'Source Sans Pro', sans-serif",
+                    border: '1px solid var(--border)', background: 'var(--bg-muted)', color: 'var(--text-primary)',
+                    fontFamily: "'Krub', sans-serif",
                   }}
                 >
                   {SYNTHESIZE_OPTIONS.map((opt) => (
@@ -213,7 +213,7 @@ export default function SyncSettingsForm() {
               fontSize: 13, fontWeight: 600,
               cursor: syncing ? 'not-allowed' : 'pointer',
               opacity: syncing ? 0.7 : 1,
-              fontFamily: "'Source Sans Pro', sans-serif",
+              fontFamily: "'Krub', sans-serif",
             }}
           >
             {syncing ? 'Syncing...' : 'Sync Now'}

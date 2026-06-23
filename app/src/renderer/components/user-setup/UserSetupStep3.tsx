@@ -63,13 +63,13 @@ export default function UserSetupStep3({ data, devConfig, onChange }: UserSetupS
 
   return (
     <div>
-      <h3 style={{ fontSize: 15, fontWeight: 700, fontFamily: "'Agrandir', sans-serif", marginTop: 0, marginBottom: 16 }}>
+      <h3 style={{ fontSize: 15, fontWeight: 700, fontFamily: "'Inter', sans-serif", marginTop: 0, marginBottom: 16 }}>
         GitHub
       </h3>
       <FormField field={orgField} value={github.org || ''} onChange={(v) => updateGithub('org', v)} />
       <FormField field={reposField} value={github.tracked_repos || ''} onChange={(v) => updateGithub('tracked_repos', v)} />
 
-      <h3 style={{ fontSize: 15, fontWeight: 700, fontFamily: "'Agrandir', sans-serif", marginTop: 24, marginBottom: 16 }}>
+      <h3 style={{ fontSize: 15, fontWeight: 700, fontFamily: "'Inter', sans-serif", marginTop: 24, marginBottom: 16 }}>
         Slack
       </h3>
       <FormField field={slackChannelField} value={slack.channel || ''} onChange={(v) => updateSlack('channel', v)} />

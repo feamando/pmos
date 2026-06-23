@@ -81,10 +81,10 @@ export default function IntegrationSettingsForm({ data, onChange }: IntegrationS
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <span style={{ fontWeight: 600, fontSize: 13, fontFamily: "'Source Sans Pro', sans-serif", color: '#166534' }}>
+            <span style={{ fontWeight: 600, fontSize: 13, fontFamily: "'Krub', sans-serif", color: '#166534' }}>
               CLAUDE CONNECTORS (Primary)
             </span>
-            <p style={{ margin: '4px 0 0', fontSize: 12, color: '#166534', fontFamily: "'Source Sans Pro', sans-serif" }}>
+            <p style={{ margin: '4px 0 0', fontSize: 12, color: '#166534', fontFamily: "'Krub', sans-serif" }}>
               MCP servers are configured in Claude Settings
             </p>
           </div>
@@ -93,7 +93,7 @@ export default function IntegrationSettingsForm({ data, onChange }: IntegrationS
             style={{
               padding: '6px 12px', fontSize: 12, fontWeight: 600, border: 'none',
               borderRadius: 4, background: 'black', color: 'white', cursor: 'pointer',
-              fontFamily: "'Source Sans Pro', sans-serif",
+              fontFamily: "'Krub', sans-serif",
             }}
           >
             Open Claude Settings
@@ -105,7 +105,7 @@ export default function IntegrationSettingsForm({ data, onChange }: IntegrationS
       <div style={{ marginBottom: 8 }}>
         <span style={{
           fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em',
-          color: 'var(--text-muted)', fontFamily: "'Source Sans Pro', sans-serif",
+          color: 'var(--text-muted)', fontFamily: "'Krub', sans-serif",
         }}>
           API Connections (Optional)
         </span>
@@ -128,7 +128,7 @@ export default function IntegrationSettingsForm({ data, onChange }: IntegrationS
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                fontFamily: "'Source Sans Pro', sans-serif",
+                fontFamily: "'Krub', sans-serif",
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
