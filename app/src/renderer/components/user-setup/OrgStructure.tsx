@@ -25,11 +25,11 @@ interface OrgStructureProps {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
-  background: '#ffffff',
+  background: '#0a1929',
   border: '1px solid #cccccc',
   borderRadius: 4,
   fontSize: 14,
-  fontFamily: "'Source Sans Pro', sans-serif",
+  fontFamily: "'Krub', sans-serif",
   boxSizing: 'border-box' as const,
   outline: 'none',
 }
@@ -40,7 +40,7 @@ const labelStyle: React.CSSProperties = {
   fontWeight: 600,
   color: 'var(--text-primary)',
   marginBottom: 4,
-  fontFamily: "'Source Sans Pro', sans-serif",
+  fontFamily: "'Krub', sans-serif",
 }
 
 export default function OrgStructure({ data, onChange }: OrgStructureProps) {
@@ -52,7 +52,7 @@ export default function OrgStructure({ data, onChange }: OrgStructureProps) {
 
   return (
     <div>
-      <h3 style={{ fontSize: 16, fontWeight: 700, fontFamily: "'Agrandir', sans-serif", marginBottom: 16, marginTop: 24 }}>
+      <h3 style={{ fontSize: 16, fontWeight: 700, fontFamily: "'Inter', sans-serif", marginBottom: 16, marginTop: 24 }}>
         Organization
       </h3>
 

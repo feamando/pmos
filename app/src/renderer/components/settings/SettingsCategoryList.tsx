@@ -36,7 +36,7 @@ export default function SettingsCategoryList({ active, onChange }: SettingsCateg
             fontWeight: active === cat.id ? 600 : 400,
             color: active === cat.id ? 'var(--text-primary)' : 'var(--text-secondary)',
             cursor: 'pointer',
-            fontFamily: "'Source Sans Pro', sans-serif",
+            fontFamily: "'Krub', sans-serif",
             whiteSpace: 'nowrap',
           }}
         >

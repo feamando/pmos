@@ -115,7 +115,7 @@ export default function PmosSettingsForm({ data, onChange }: PmosSettingsFormPro
       {/* PM-OS Installation Path */}
       <SettingsSection title="PM-OS Installation">
         <div style={{ marginBottom: 12 }}>
-          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4, fontFamily: "'Source Sans Pro', sans-serif" }}>
+          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4, fontFamily: "'Inter', sans-serif" }}>
             PM-OS Path
           </label>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -127,11 +127,12 @@ export default function PmosSettingsForm({ data, onChange }: PmosSettingsFormPro
               style={{
                 flex: 1,
                 padding: '8px 10px',
-                background: '#ffffff',
-                border: `1px solid ${pmosPathStatus === 'error' ? '#dc2626' : pmosPathStatus === 'saved' ? '#16a34a' : '#cccccc'}`,
+                background: '#0a1929',
+                color: '#ffffff',
+                border: `1px solid ${pmosPathStatus === 'error' ? '#dc2626' : pmosPathStatus === 'saved' ? '#16a34a' : '#ff008844'}`,
                 borderRadius: 4,
                 fontSize: 13,
-                fontFamily: "'Source Sans Pro', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 boxSizing: 'border-box' as const,
                 outline: 'none',
               }}
@@ -148,7 +149,7 @@ export default function PmosSettingsForm({ data, onChange }: PmosSettingsFormPro
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: pmosPathStatus === 'saving' ? 'wait' : 'pointer',
-                fontFamily: "'Source Sans Pro', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 whiteSpace: 'nowrap',
               }}
             >
@@ -158,7 +159,7 @@ export default function PmosSettingsForm({ data, onChange }: PmosSettingsFormPro
           {pmosPathStatus === 'error' && (
             <p style={{ fontSize: 11, color: '#dc2626', marginTop: 4, marginBottom: 0 }}>{pmosPathError}</p>
           )}
-          <p style={{ fontSize: 11, fontStyle: 'italic', color: '#999', marginTop: 4, marginBottom: 0 }}>
+          <p style={{ fontSize: 11, fontStyle: 'italic', color: '#778899', marginTop: 4, marginBottom: 0 }}>
             Root directory of your PM-OS installation (contains common/ and user/ folders)
           </p>
         </div>
@@ -244,7 +245,7 @@ export default function PmosSettingsForm({ data, onChange }: PmosSettingsFormPro
           const def = sectionDefaults[section] || {}
           return (
             <div key={section} style={{ marginBottom: 16, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-              <span style={{ fontSize: 12, fontWeight: 600, textTransform: 'capitalize', fontFamily: "'Source Sans Pro', sans-serif" }}>
+              <span style={{ fontSize: 12, fontWeight: 600, textTransform: 'capitalize', fontFamily: "'Inter', sans-serif" }}>
                 {section.replace('_', ' ')}
               </span>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 6 }}>

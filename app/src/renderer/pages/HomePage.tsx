@@ -15,7 +15,7 @@ const priorityStyle = (priority: string): React.CSSProperties => ({
   borderRadius: 4,
   fontSize: 11,
   fontWeight: 700,
-  fontFamily: "'Source Sans Pro', sans-serif",
+  fontFamily: "'Krub', sans-serif",
   background: priority === 'P0' ? '#fef2f2' : '#fffbeb',
   color: priority === 'P0' ? '#dc2626' : '#ca8a04',
   marginRight: 8,
@@ -58,13 +58,13 @@ export default function HomePage() {
       <div style={{ padding: '32px 32px 24px' }}>
         {/* Welcome header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <h2 style={{ fontSize: 22, fontWeight: 700, margin: 0, fontFamily: "'Agrandir', sans-serif" }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, margin: 0, fontFamily: "'Inter', sans-serif" }}>
             Welcome {userName}
           </h2>
           {devMode && (
             <span style={{
               fontSize: 10, fontWeight: 600, padding: '2px 6px', borderRadius: 4,
-              background: '#fef3c7', color: '#92400e', fontFamily: "'Source Sans Pro', sans-serif",
+              background: '#fef3c7', color: '#92400e', fontFamily: "'Krub', sans-serif",
             }}>
               DEV MODE
             </span>
@@ -72,7 +72,7 @@ export default function HomePage() {
         </div>
         <p style={{
           color: 'var(--text-secondary)', fontSize: 14, marginBottom: 0,
-          fontFamily: "'Source Sans Pro', sans-serif", lineHeight: 1.5,
+          fontFamily: "'Krub', sans-serif", lineHeight: 1.5,
         }}>
           Today is {formatDate()}{contextData ? ', your last daily context is below.' : '.'}
         </p>
@@ -98,7 +98,7 @@ export default function HomePage() {
             {contextData.generatedAt && (
               <div style={{
                 fontSize: 12, color: 'var(--text-muted)', marginBottom: 16,
-                fontFamily: "'Source Sans Pro', sans-serif",
+                fontFamily: "'Krub', sans-serif",
               }}>
                 Context from {contextData.date} ({contextData.generatedAt})
               </div>
@@ -115,11 +115,11 @@ export default function HomePage() {
                   <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 0 }}>
                     <span style={priorityStyle(alert.priority)}>{alert.priority}</span>
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, fontFamily: "'Source Sans Pro', sans-serif", color: 'var(--text-primary)' }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, fontFamily: "'Krub', sans-serif", color: 'var(--text-primary)' }}>
                         {alert.title}
                       </div>
                       {alert.description && (
-                        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2, lineHeight: 1.5, fontFamily: "'Source Sans Pro', sans-serif" }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2, lineHeight: 1.5, fontFamily: "'Krub', sans-serif" }}>
                           {alert.description}
                         </div>
                       )}
@@ -142,12 +142,12 @@ export default function HomePage() {
                     borderBottom: i < contextData.meetings.length - 1 ? '1px solid #f0f0f0' : 'none',
                   }}>
                     <span style={{
-                      fontSize: 12, color: 'var(--text-muted)', fontFamily: "'Source Sans Pro', sans-serif",
+                      fontSize: 12, color: 'var(--text-muted)', fontFamily: "'Krub', sans-serif",
                       minWidth: 90, flexShrink: 0, fontWeight: 500,
                     }}>
                       {m.time || '—'}
                     </span>
-                    <span style={{ fontSize: 13, fontFamily: "'Source Sans Pro', sans-serif", color: 'var(--text-primary)' }}>
+                    <span style={{ fontSize: 13, fontFamily: "'Krub', sans-serif", color: 'var(--text-primary)' }}>
                       {m.event}
                     </span>
                   </div>
@@ -170,7 +170,7 @@ export default function HomePage() {
                     <div key={group} style={{ marginBottom: 14 }}>
                       <div style={{
                         fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)',
-                        fontFamily: "'Source Sans Pro', sans-serif", marginBottom: 6,
+                        fontFamily: "'Krub', sans-serif", marginBottom: 6,
                         textTransform: 'uppercase', letterSpacing: 0.5,
                       }}>
                         {group}
@@ -178,7 +178,7 @@ export default function HomePage() {
                       {items.map((item, i) => (
                         <div key={i} style={{
                           display: 'flex', alignItems: 'flex-start', gap: 8, padding: '5px 0',
-                          fontSize: 13, fontFamily: "'Source Sans Pro', sans-serif",
+                          fontSize: 13, fontFamily: "'Krub', sans-serif",
                         }}>
                           <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
                             <XCircle size={14} style={{ opacity: 0.3, marginTop: 2 }} />

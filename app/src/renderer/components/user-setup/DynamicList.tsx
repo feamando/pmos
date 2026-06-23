@@ -58,12 +58,12 @@ export default function DynamicList<T>({
             gap: 6,
             padding: '8px 16px',
             background: 'none',
-            border: '1px dashed #cccccc',
+            border: '1px dashed #ff008844',
             borderRadius: 4,
-            color: '#111111',
+            color: '#ffffff',
             fontSize: 13,
             cursor: 'pointer',
-            fontFamily: "'Source Sans Pro', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             marginTop: 4,
           }}
         >

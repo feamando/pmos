@@ -36,7 +36,7 @@ const RELATIONSHIP_OPTIONS = [
 
 const iconBtnStyle: React.CSSProperties = {
   width: 24, height: 24, borderRadius: 4, border: '1px solid var(--border)',
-  background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center',
+  background: '#0a1929', display: 'flex', alignItems: 'center', justifyContent: 'center',
   cursor: 'pointer', flexShrink: 0,
 }
 
@@ -156,7 +156,7 @@ export default function WcrSettingsForm({ data, onChange }: WcrSettingsFormProps
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px' }}>
                 <button
                   onClick={() => setExpandedProduct(isExp ? null : i)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontFamily: "'Source Sans Pro', sans-serif", fontSize: 13, fontWeight: 600 }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontFamily: "'Krub', sans-serif", fontSize: 13, fontWeight: 600 }}
                 >
                   {isExp ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                   {item.name || `Product ${i + 1}`}
@@ -180,7 +180,7 @@ export default function WcrSettingsForm({ data, onChange }: WcrSettingsFormProps
             </div>
           )
         })}
-        <button onClick={addItem} style={{ ...iconBtnStyle, width: '100%', height: 32, gap: 6, fontSize: 12, fontFamily: "'Source Sans Pro', sans-serif", marginTop: 4 }}>
+        <button onClick={addItem} style={{ ...iconBtnStyle, width: '100%', height: 32, gap: 6, fontSize: 12, fontFamily: "'Krub', sans-serif", marginTop: 4 }}>
           <Plus size={12} /> Add Product
         </button>
       </SettingsSection>
@@ -211,7 +211,7 @@ export default function WcrSettingsForm({ data, onChange }: WcrSettingsFormProps
           </div>
         ))}
         {reports.length < 15 && (
-          <button onClick={addReport} style={{ ...iconBtnStyle, width: '100%', height: 32, gap: 6, fontSize: 12, fontFamily: "'Source Sans Pro', sans-serif" }}>
+          <button onClick={addReport} style={{ ...iconBtnStyle, width: '100%', height: 32, gap: 6, fontSize: 12, fontFamily: "'Krub', sans-serif" }}>
             <Plus size={12} /> Add Report
           </button>
         )}
@@ -233,7 +233,7 @@ export default function WcrSettingsForm({ data, onChange }: WcrSettingsFormProps
             </button>
           </div>
         ))}
-        <button onClick={addStakeholder} style={{ ...iconBtnStyle, width: '100%', height: 32, gap: 6, fontSize: 12, fontFamily: "'Source Sans Pro', sans-serif" }}>
+        <button onClick={addStakeholder} style={{ ...iconBtnStyle, width: '100%', height: 32, gap: 6, fontSize: 12, fontFamily: "'Krub', sans-serif" }}>
           <Plus size={12} /> Add Stakeholder
         </button>
       </SettingsSection>

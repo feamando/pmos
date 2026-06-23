@@ -25,7 +25,7 @@ export default function OnboardingNav({
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: '16px 0',
-      borderTop: '1px solid #e0e0e0',
+      borderTop: '1px solid #ff008844',
       position: 'sticky',
       bottom: 0,
       background: 'var(--bg-onboarding, #FEF9EF)',
@@ -45,7 +45,7 @@ export default function OnboardingNav({
               fontSize: 14,
               fontWeight: 500,
               cursor: 'pointer',
-              fontFamily: "'Source Sans Pro', sans-serif",
+              fontFamily: "'Inter', sans-serif",
             }}
           >
             Back
@@ -66,7 +66,7 @@ export default function OnboardingNav({
             fontWeight: 600,
             cursor: continueDisabled ? 'not-allowed' : 'pointer',
             opacity: continueDisabled ? 0.5 : 1,
-            fontFamily: "'Source Sans Pro', sans-serif",
+            fontFamily: "'Inter', sans-serif",
           }}
         >
           {label}
@@ -80,7 +80,7 @@ export default function OnboardingNav({
             color: 'var(--btn-tertiary-text)',
             fontSize: 14,
             cursor: 'pointer',
-            fontFamily: "'Source Sans Pro', sans-serif",
+            fontFamily: "'Inter', sans-serif",
           }}
         >
           Skip
