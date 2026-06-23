@@ -46,10 +46,16 @@ export async function runPostSetup(pmosPath: string): Promise<StepResult> {
     }
   }
 
-  // 3. Verify Python path can import PM-OS tools
+  // 3. Verify Python path can import PM-OS tools. config_loader lives in
+  // pm-os-base/tools/core (plugin layout) or common/tools/core (legacy).
   const venvPython = path.join(pmosPath, '.venv', 'bin', 'python3')
   if (fs.existsSync(venvPython)) {
-    const toolsPath = path.join(pmosPath, 'common', 'tools')
+    const coreCandidates = [
+      path.join(pmosPath, 'v5', 'plugins', 'pm-os-base', 'tools', 'core'),
+      path.join(pmosPath, 'common', 'tools', 'core'),
+      path.join(pmosPath, 'common', 'tools'),
+    ]
+    const toolsPath = coreCandidates.find((p) => fs.existsSync(p)) || coreCandidates[0]
     const testImport = `import sys; sys.path.insert(0, '${toolsPath}'); from config_loader import get_config; print('OK')`
     const result = await execAsync(venvPython, ['-c', testImport])
     if (result.code !== 0) {

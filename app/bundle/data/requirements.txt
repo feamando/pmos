@@ -1,0 +1,33 @@
+# PM-OS Python Dependencies
+# Generated from common/package/pyproject.toml
+
+# Core
+pyyaml>=6.0
+python-dotenv>=1.0.0
+requests>=2.28.0
+click>=8.0.0
+rich>=13.0.0
+
+# Google (Calendar, Drive, Gmail)
+google-api-python-client>=2.0.0
+google-auth>=2.0.0
+google-auth-oauthlib>=1.0.0
+
+# Slack
+slack-sdk>=3.0.0
+
+# Jira / Confluence
+atlassian-python-api>=3.0.0
+
+# GitHub
+PyGithub>=1.59.0
+
+# AI providers
+anthropic>=0.18.0
+google-generativeai>=0.8.0
+
+# AWS Bedrock
+boto3>=1.28.0
+
+# Audio transcription (Voice Flow — local Whisper). ffmpeg is bundled with the app.
+faster-whisper>=1.2.1

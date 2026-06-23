@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+  <head><meta charset="utf-8" /><title>recorder</title></head>
+  <body>
+    <!--
+      Hidden audio recorder window for Voice Flow.
+      Loaded from the renderer origin (http://localhost in dev, file:// in prod)
+      so navigator.mediaDevices is available — a data: URL is NOT a secure context
+      and getUserMedia is undefined there.
+      Runs with nodeIntegration so it can talk to the main process via ipcRenderer.
+    -->
+    <script>
+      const { ipcRenderer } = require('electron')
+      let mediaRecorder = null
+      let chunks = []
+
+      ipcRenderer.on('rec-start', async () => {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            ipcRenderer.send('rec-error', 'mediaDevices unavailable (insecure context)')
+            return
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+          chunks = []
+          mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' })
+          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data) }
+          mediaRecorder.onstop = async () => {
+            const blob = new Blob(chunks, { type: 'audio/webm' })
+            const buf = Buffer.from(await blob.arrayBuffer())
+            stream.getTracks().forEach((t) => t.stop())
+            ipcRenderer.send('rec-data', buf.toString('base64'))
+          }
+          mediaRecorder.start()
+          ipcRenderer.send('rec-started')
+        } catch (err) {
+          ipcRenderer.send('rec-error', String(err))
+        }
+      })
+
+      ipcRenderer.on('rec-stop', () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop()
+      })
+    </script>
+  </body>
+</html>

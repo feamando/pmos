@@ -1,0 +1,9 @@
+# PM-OS Project Instructions
+
+## Reserved Words — Do NOT Intercept
+
+The following bare words are Claude Code built-in commands. Never match them to PM-OS skills or slash commands. Only trigger PM-OS commands when explicitly prefixed with `/`.
+
+**Reserved:** `logout`, `login`, `exit`, `quit`, `help`, `clear`, `compact`, `config`, `doctor`, `mcp`, `permissions`, `review`, `status`, `init`, `model`, `cost`, `memory`, `fast`
+
+If the user types any of these without a `/` prefix, treat them as plain conversation or Claude Code built-ins — not as PM-OS skill invocations.

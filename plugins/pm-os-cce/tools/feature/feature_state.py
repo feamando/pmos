@@ -303,6 +303,10 @@ class FeatureState:
             "figma": None,
             "confluence_page": None,
             "wireframes_url": None,
+            "one_pager": None,
+            "gdocs": None,
+            "business_case": None,
+            "analytics": None,
         }
     )
 

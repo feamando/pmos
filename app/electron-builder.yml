@@ -20,6 +20,8 @@ mac:
     - zip
   icon: assets/icons/icon.icns
   identity: null
+  extendInfo:
+    NSMicrophoneUsageDescription: "HelloAI uses the microphone to record voice notes for local transcription (Alt+R to start, Alt+S to stop)."
 dmg:
   title: "HelloAI: PM-OS"
   iconSize: 80

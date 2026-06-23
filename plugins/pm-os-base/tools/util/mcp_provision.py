@@ -45,6 +45,12 @@ MCP_SERVERS = {
         "command": "python3",
         "args": ["common/tools/mcp/gdrive_mcp/server.py"],
     },
+    # Sprig (UXR / product research). Hosted MCP over streamable HTTP, OAuth on
+    # first connect (browser flow via mcp-remote) — no API key stored.
+    "sprig": {
+        "command": "npx",
+        "args": ["-y", "mcp-remote", "https://mcp.sprig.com/mcp"],
+    },
 }
 
 

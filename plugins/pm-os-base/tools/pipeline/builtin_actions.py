@@ -63,9 +63,11 @@ TOOL_REGISTRY = {
     ("preflight", "preflight_runner.py"): ("pm-os-base", "preflight", "preflight_runner.py"),
     ("integrations", "google_scope_validator.py"): ("pm-os-base", "integrations", "google_scope_validator.py"),
     ("util", "mcp_provision.py"): ("pm-os-base", "util", "mcp_provision.py"),
+    ("media", "audio_transcriber.py"): ("pm-os-base", "media", "audio_transcriber.py"),
     ("features", "feature_index_generator.py"): ("pm-os-cce", "feature", "feature_index_generator.py"),
     ("util", "command_sync.py"): ("pm-os-dev", "dev_util", "command_sync.py"),
     ("quint", "quint_brain_sync.py"): ("pm-os-brain", "sync", "quint_brain_sync.py"),
+    ("spur", "spur_regression_reporter.py"): ("pm-os-daily-workflow", "spur", "spur_regression_reporter.py"),
 }
 
 
@@ -287,6 +289,54 @@ def action_check_background(args: Dict[str, Any], context: Dict[str, Any]) -> Di
 
 
 # ---------------------------------------------------------------------------
+# Media (Base-owned) — local audio transcription
+# ---------------------------------------------------------------------------
+
+def action_media_transcribe(args: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
+    """Transcribe an audio file locally (faster-whisper).
+
+    Args:
+        file (required): path to audio file
+        model, language, compute_type, out: optional overrides (else config.yaml)
+        json: also write timestamped JSON segments (default True for pipelines)
+        timeout: subprocess timeout seconds (default 600; long audio is slow)
+
+    Returns standardized result; on success, data carries the transcriber's
+    JSON (txt_path, json_path, language, duration). Exit code 2 (missing
+    backend) is surfaced as a clear, non-crashing failure.
+    """
+    file_path = args.get("file") or args.get("file_path")
+    if not file_path:
+        return {"success": False, "message": "media.transcribe requires 'file'", "data": {}}
+
+    cmd = [sys.executable, _tool_path("media", "audio_transcriber.py"),
+           "--file", str(file_path), "--quiet"]
+    if args.get("json", True):
+        cmd.append("--json")
+    if args.get("capture"):
+        cmd.append("--capture")
+    for flag, key in (("--model", "model"), ("--language", "language"),
+                      ("--compute-type", "compute_type"), ("--out", "out")):
+        if args.get(key):
+            cmd += [flag, str(args[key])]
+
+    result = _run_tool(cmd, timeout=int(args.get("timeout", 600)))
+
+    # On success the tool prints a one-line JSON summary on stdout — parse it.
+    if result["success"]:
+        try:
+            result["data"] = json.loads(result["data"].get("stdout", "") or "{}")
+            tp = result["data"].get("txt_path", "")
+            result["message"] = f"Transcribed -> {tp}" if tp else "Transcribed"
+        except (json.JSONDecodeError, AttributeError):
+            pass  # keep raw result if summary wasn't JSON
+    elif "not installed" in result["message"]:
+        result["message"] = ("Transcription backend missing — "
+                             "pip install faster-whisper>=1.2.1")
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Noop
 # ---------------------------------------------------------------------------
 
@@ -309,4 +359,5 @@ def register_all(registry: ActionRegistry) -> None:
     registry.register("session.end", action_session_end)
     registry.register("preflight.check", action_preflight_check)
     registry.register("pipeline.check_background", action_check_background)
+    registry.register("media.transcribe", action_media_transcribe)
     registry.register("noop", action_noop)

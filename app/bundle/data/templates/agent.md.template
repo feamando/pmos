@@ -1,0 +1,24 @@
+# AGENT.md - AI Agent Entry Point
+
+## High-Level Goals
+- Manage Product Management documentation via CLI & Markdown.
+- Maintain a "Single Source of Truth" in `Products/`, `Team/`, `Reporting/`.
+
+## Brain
+Before referencing any person, team, project, or system, check `BRAIN.md` (loaded at boot). For entities not in the index, use brain_loader or read the entity file directly from `user/brain/`.
+
+## Key Commands & Workflows
+- **Boot:** `/session boot` — Initialize PM-OS session
+- **Logout:** `/session logout` — End session and push changes
+- **Sync:** `/sync all` — Full context update from all sources
+- **Brain:** `/brain load` — Load brain index
+
+## Directory Map
+- `v5/plugins/` — PM-OS plugins (tools, commands, pipelines, skills live inside each plugin)
+- `v5/plugins/pm-os-base/` — Core tools (boot, session, pipeline, media, integrations)
+- `v5/plugins/pm-os-brain/` — Brain knowledge graph tools and MCP server
+- `v5/plugins/pm-os-daily-workflow/` — Daily context, meetings, Slack
+- `user/` — Personal content, config, brain, sessions
+- `user/brain/` — Knowledge graph entities
+- `user/personal/context/` — Daily context files
+- `user/sessions/` — Session archives

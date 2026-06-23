@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { HelloAIAPI } from '../shared/types'
+import type { HelloAIAPI, VoiceState, VoiceTranscript } from '../shared/types'
 
 const api: HelloAIAPI = {
   getEnvPath: () => ipcRenderer.invoke('get-env-path'),
@@ -119,6 +119,20 @@ const api: HelloAIAPI = {
     ipcRenderer.removeAllListeners('install-complete')
   },
   getRecentLogs: (category, lines) => ipcRenderer.invoke('get-recent-logs', category, lines),
+
+  // Voice Flow (v0.13) — Alt+R / Alt+S recording state + latest transcript
+  onVoiceState: (callback: (state: VoiceState) => void) => {
+    ipcRenderer.on('voice-state', (_event, state) => callback(state))
+  },
+  removeVoiceStateListener: () => {
+    ipcRenderer.removeAllListeners('voice-state')
+  },
+  onVoiceTranscript: (callback: (data: VoiceTranscript) => void) => {
+    ipcRenderer.on('voice-transcript', (_event, data) => callback(data))
+  },
+  removeVoiceTranscriptListener: () => {
+    ipcRenderer.removeAllListeners('voice-transcript')
+  },
 }
 
 contextBridge.exposeInMainWorld('api', api)

@@ -5,7 +5,7 @@ HelloTech Sprint Report Sync
 Syncs the HelloTech Every Other Week Squad Sprint Report to Brain.
 This provides tribe-wide context across all squads in HelloTech.
 
-Spreadsheet: Configure via config.yaml hellotech_sprint.spreadsheet_id
+Spreadsheet: https://docs.google.com/spreadsheets/d/1TFvUQFbFKG4k5Y819UqVpxIVN9ebXJFkiMXTvzcb8ak
 
 Usage:
     python3 hellotech_sprint_sync.py              # Full sync
@@ -85,7 +85,7 @@ except ImportError:
 
 
 # Default spreadsheet ID (can be overridden in config)
-DEFAULT_SPREADSHEET_ID = os.environ.get("HELLOTECH_SPREADSHEET_ID", "YOUR_SPREADSHEET_ID_HERE")
+DEFAULT_SPREADSHEET_ID = "1TFvUQFbFKG4k5Y819UqVpxIVN9ebXJFkiMXTvzcb8ak"
 
 # Column mapping (0-indexed) - matches actual Sprint-N sheet structure
 COLUMNS = {

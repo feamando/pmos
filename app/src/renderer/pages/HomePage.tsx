@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Calendar, CheckSquare, AlertTriangle, XCircle } from 'lucide-react'
 import ContextSection from '../components/homepage/ContextSection'
+import VoiceNotes from '../components/VoiceNotes'
 import type { DailyContextData } from '@shared/types'
 
 function formatDate(dateStr?: string): string {
@@ -75,6 +76,7 @@ export default function HomePage() {
         }}>
           Today is {formatDate()}{contextData ? ', your last daily context is below.' : '.'}
         </p>
+        <VoiceNotes />
       </div>
 
       <div style={{ padding: '0 32px 32px' }}>
