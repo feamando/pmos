@@ -1,0 +1,21 @@
+name: Public Hygiene
+
+# Guards the public PM-OS repo against internal leakage that the internal->public
+# sync keeps re-introducing: proprietary fonts, the internal green theme,
+# personal/colleague PII, and secrets. See scripts/check-public-hygiene.sh.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run public-hygiene check
+        run: bash scripts/check-public-hygiene.sh
