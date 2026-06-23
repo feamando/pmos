@@ -1,7 +1,7 @@
 {
   "name": "pm-os-app",
   "version": "0.13.0",
-  "description": "HelloAI Connections Manager — manage PM-OS integrations",
+  "description": "PM-OS Connections Manager — manage PM-OS integrations",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

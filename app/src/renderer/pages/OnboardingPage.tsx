@@ -241,7 +241,7 @@ export default function OnboardingPage() {
   const renderGooglePmosOAuth = () => (
     <div>
       <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 16 }}>
-        Use the bundled HelloAI credentials to authenticate with Google. This will open your browser for consent.
+        Use the bundled PM-OS credentials to authenticate with Google. This will open your browser for consent.
       </p>
       <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>
         Scopes requested: Calendar, Drive, Documents, Sheets, Gmail (read-only)

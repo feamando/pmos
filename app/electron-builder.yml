@@ -1,5 +1,5 @@
-appId: com.hellofresh.helloai
-productName: HelloAI
+appId: com.feamando.pmos
+productName: PM-OS
 directories:
   output: dist
   buildResources: assets
@@ -21,9 +21,9 @@ mac:
   icon: assets/icons/icon.icns
   identity: null
   extendInfo:
-    NSMicrophoneUsageDescription: "HelloAI uses the microphone to record voice notes for local transcription (Alt+R to start, Alt+S to stop)."
+    NSMicrophoneUsageDescription: "PM-OS uses the microphone to record voice notes for local transcription (Alt+R to start, Alt+S to stop)."
 dmg:
-  title: "HelloAI: PM-OS"
+  title: "PM-OS"
   iconSize: 80
   contents:
     - x: 130
@@ -43,6 +43,6 @@ linux:
   category: Development
 publish:
   provider: github
-  owner: hellofresh
-  repo: helloai-connector
-  private: true
+  owner: feamando
+  repo: pmos
+  private: false
