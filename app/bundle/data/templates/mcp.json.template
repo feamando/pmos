@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "brain": {
+      "command": "python3",
+      "args": ["v5/plugins/pm-os-brain/tools/mcp/brain_mcp_server.py"]
+    }
+  }
+}

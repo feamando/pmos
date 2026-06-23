@@ -399,6 +399,19 @@ export interface MigrationResult {
   error?: string
 }
 
+// --- Voice Flow (v0.13) ---
+
+export interface VoiceState {
+  recording: boolean
+  processing?: boolean
+  error?: string
+}
+
+export interface VoiceTranscript {
+  text: string
+  path: string
+}
+
 // --- API ---
 
 export interface HelloAIAPI {
@@ -491,4 +504,10 @@ export interface HelloAIAPI {
   onInstallComplete(callback: (result: InstallResult) => void): void
   removeInstallCompleteListener(): void
   getRecentLogs(category: string, lines?: number): Promise<string>
+
+  // Voice Flow (v0.13)
+  onVoiceState(callback: (state: VoiceState) => void): void
+  removeVoiceStateListener(): void
+  onVoiceTranscript(callback: (data: VoiceTranscript) => void): void
+  removeVoiceTranscriptListener(): void
 }

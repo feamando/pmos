@@ -16,6 +16,41 @@ function check(name: string, category: VerifyCheck['category'], passed: boolean,
   return { name, category, passed, message, duration }
 }
 
+// --- Layout helpers (plugin-based v5/plugins/* vs legacy common/) ---
+// Plugin installs spread tools/pipelines/commands across v5/plugins/pm-os-*/;
+// legacy installs keep them under a single common/. These helpers resolve a
+// relative path (e.g. 'tools/session/session_manager.py') against either layout.
+
+function listPluginDirs(pmosPath: string): string[] {
+  const pluginsRoot = path.join(pmosPath, 'v5', 'plugins')
+  if (!fs.existsSync(pluginsRoot)) return []
+  try {
+    return fs
+      .readdirSync(pluginsRoot, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && e.name.startsWith('pm-os-'))
+      .map((e) => path.join(pluginsRoot, e.name))
+  } catch {
+    return []
+  }
+}
+
+// Roots that may contain tools/pipelines/commands: each plugin, plus legacy common/.
+function toolRoots(pmosPath: string): string[] {
+  const roots = listPluginDirs(pmosPath)
+  const common = path.join(pmosPath, 'common')
+  if (fs.existsSync(common)) roots.push(common)
+  return roots
+}
+
+// First existing absolute path for `rel` across all tool roots, or null.
+function resolveAcrossRoots(pmosPath: string, rel: string): string | null {
+  for (const root of toolRoots(pmosPath)) {
+    const full = path.join(root, rel)
+    if (fs.existsSync(full)) return full
+  }
+  return null
+}
+
 // --- Structure Checks ---
 async function checkStructure(pmosPath: string): Promise<VerifyCheck[]> {
   const results: VerifyCheck[] = []
@@ -24,8 +59,15 @@ async function checkStructure(pmosPath: string): Promise<VerifyCheck[]> {
   const marker = path.join(pmosPath, '.pm-os-root')
   results.push(check('.pm-os-root marker', 'structure', fs.existsSync(marker), fs.existsSync(marker) ? 'Found' : 'Missing'))
 
-  // Required directories
-  const requiredDirs = ['common', 'user', 'common/tools', 'common/.claude/commands', 'user/brain', 'user/.secrets']
+  // Tool source: plugin-based installs keep tools under v5/plugins/pm-os-*/,
+  // legacy installs under common/tools. Accept either layout.
+  const hasPlugins = listPluginDirs(pmosPath).length > 0
+  const hasCommonTools = fs.existsSync(path.join(pmosPath, 'common', 'tools'))
+  results.push(check('Tool source (v5/plugins or common/tools)', 'structure', hasPlugins || hasCommonTools,
+    hasPlugins ? 'v5/plugins' : hasCommonTools ? 'common/tools' : 'Missing'))
+
+  // Always-present user directories
+  const requiredDirs = ['user', 'user/brain', 'user/.secrets']
   for (const dir of requiredDirs) {
     const full = path.join(pmosPath, dir)
     const exists = fs.existsSync(full)
@@ -153,48 +195,58 @@ async function checkPython(pmosPath: string): Promise<VerifyCheck[]> {
 async function checkTools(pmosPath: string): Promise<VerifyCheck[]> {
   const results: VerifyCheck[] = []
   const venvPython = path.join(pmosPath, '.venv', 'bin', 'python3')
-  const commonTools = path.join(pmosPath, 'common', 'tools')
+  // Tools live under v5/plugins/pm-os-*/tools (plugin layout) or common/tools (legacy).
+  const hasAnyTools = toolRoots(pmosPath).some((r) => fs.existsSync(path.join(r, 'tools')))
 
-  if (!fs.existsSync(venvPython) || !fs.existsSync(commonTools)) {
+  if (!fs.existsSync(venvPython) || !hasAnyTools) {
     results.push(check('Tool environment', 'tools', false, 'venv or tools dir missing'))
     return results
   }
 
-  // Check pipeline YAML files are parseable
-  const pipelinesDir = path.join(pmosPath, 'common', 'pipelines')
-  if (fs.existsSync(pipelinesDir)) {
-    const yamlFiles = fs.readdirSync(pipelinesDir).filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'))
-    results.push(check('Pipeline definitions', 'tools', yamlFiles.length > 0, `${yamlFiles.length} pipeline YAML files`))
+  // Check pipeline YAML files are parseable (aggregate across all roots)
+  const pipelineDirs = toolRoots(pmosPath)
+    .map((r) => path.join(r, 'pipelines'))
+    .filter((d) => fs.existsSync(d))
+  if (pipelineDirs.length > 0) {
+    let yamlCount = 0
+    for (const dir of pipelineDirs) {
+      yamlCount += fs.readdirSync(dir).filter((f) => f.endsWith('.yaml') || f.endsWith('.yml')).length
+    }
+    results.push(check('Pipeline definitions', 'tools', yamlCount > 0, `${yamlCount} pipeline YAML files`))
   } else {
     results.push(check('Pipeline definitions', 'tools', false, 'pipelines/ not found'))
   }
 
-  // Count command .md files (check both plugin install path and legacy common/ path)
-  const pluginCommandsDir = path.join(pmosPath, '.claude', 'commands')
-  const legacyCommandsDir = path.join(pmosPath, 'common', '.claude', 'commands')
-  const commandsDir = fs.existsSync(pluginCommandsDir) ? pluginCommandsDir : legacyCommandsDir
-  if (fs.existsSync(commandsDir)) {
-    const countMd = (dir: string): number => {
-      let count = 0
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.isDirectory() && entry.name !== 'archive') count += countMd(path.join(dir, entry.name))
-        else if (entry.name.endsWith('.md')) count++
-      }
-      return count
+  // Count command .md files. Commands may live under the merged .claude/commands
+  // path, the legacy common/.claude/commands, or inside each plugin's commands/.
+  const countMd = (dir: string): number => {
+    let count = 0
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name !== 'archive') count += countMd(path.join(dir, entry.name))
+      else if (entry.name.endsWith('.md')) count++
     }
-    const mdCount = countMd(commandsDir)
+    return count
+  }
+  const commandDirs = [
+    path.join(pmosPath, '.claude', 'commands'),
+    path.join(pmosPath, 'common', '.claude', 'commands'),
+    ...toolRoots(pmosPath).map((r) => path.join(r, 'commands')),
+  ].filter((d) => fs.existsSync(d))
+  if (commandDirs.length > 0) {
+    const mdCount = commandDirs.reduce((sum, d) => sum + countMd(d), 0)
     results.push(check('Command inventory', 'commands', mdCount > 0, `${mdCount} command files`))
   } else {
     results.push(check('Command inventory', 'commands', false, 'commands/ not found'))
   }
 
-  // Check brain index tool exists
-  const brainIndexPath = path.join(commonTools, 'brain', 'brain_index.py')
-  results.push(check('Brain index tool', 'tools', fs.existsSync(brainIndexPath), fs.existsSync(brainIndexPath) ? 'Found' : 'Missing'))
+  // Check brain index tool exists (pm-os-brain plugin or legacy common/tools)
+  const brainIndexPath = resolveAcrossRoots(pmosPath, path.join('tools', 'index', 'brain_index.py'))
+    || resolveAcrossRoots(pmosPath, path.join('tools', 'brain', 'brain_index.py'))
+  results.push(check('Brain index tool', 'tools', !!brainIndexPath, brainIndexPath ? 'Found' : 'Missing'))
 
-  // Check session tool exists
-  const sessionPath = path.join(commonTools, 'session', 'session_manager.py')
-  results.push(check('Session manager', 'tools', fs.existsSync(sessionPath), fs.existsSync(sessionPath) ? 'Found' : 'Missing'))
+  // Check session tool exists (pm-os-base plugin or legacy common/tools)
+  const sessionPath = resolveAcrossRoots(pmosPath, path.join('tools', 'session', 'session_manager.py'))
+  results.push(check('Session manager', 'tools', !!sessionPath, sessionPath ? 'Found' : 'Missing'))
 
   return results
 }
@@ -230,9 +282,10 @@ async function checkIntegrations(pmosPath: string): Promise<VerifyCheck[]> {
     results.push(check('Google credentials', 'integrations', false, 'Not distributed'))
   }
 
-  // MCP server script exists and is executable
-  const mcpServerPath = path.join(pmosPath, 'common', 'tools', 'mcp', 'brain_mcp', 'server.py')
-  results.push(check('Brain MCP server', 'integrations', fs.existsSync(mcpServerPath), fs.existsSync(mcpServerPath) ? 'Found' : 'Missing'))
+  // MCP server script exists (pm-os-brain plugin or legacy common/tools layout)
+  const mcpServerPath = resolveAcrossRoots(pmosPath, path.join('tools', 'mcp', 'brain_mcp_server.py'))
+    || resolveAcrossRoots(pmosPath, path.join('tools', 'mcp', 'brain_mcp', 'server.py'))
+  results.push(check('Brain MCP server', 'integrations', !!mcpServerPath, mcpServerPath ? 'Found' : 'Missing'))
 
   return results
 }

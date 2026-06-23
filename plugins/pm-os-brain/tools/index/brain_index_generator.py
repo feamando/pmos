@@ -35,8 +35,14 @@ except ImportError:
     try:
         from core.config_loader import get_config, get_team_config
     except ImportError:
-        get_config = None
-        get_team_config = None
+        try:
+            sys.path.insert(0, str(PLUGIN_ROOT.parent.parent.parent / "common" / "tools"))
+            import config_loader as _cl
+            get_config = _cl.get_config
+            get_team_config = _cl.get_team_config
+        except ImportError:
+            get_config = None
+            get_team_config = None
 
 try:
     from pm_os_base.tools.core.path_resolver import get_paths

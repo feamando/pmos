@@ -8,21 +8,29 @@ If scopes are missing, triggers re-authentication.
 
 import json
 import os
+import shutil
 import sys
-from pathlib import Path
 
-try:
-    from pm_os_base.tools.core.config_loader import get_config, get_google_paths
-except ImportError:
-    try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
-        from config_loader import get_config, get_google_paths
-    except ImportError:
-        get_config = None
-        get_google_paths = None
-
+# Add parent directory to path for config_loader
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import config_loader
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
+
+
+def _is_interactive() -> bool:
+    """
+    True only when a real interactive session is available for the browser-based
+    OAuth flow. The boot/background pipelines run non-interactively, where
+    run_local_server() can never complete — so we must NOT delete the existing
+    token in that case (see PEP-276 token self-delete fix).
+    """
+    if os.environ.get("PM_OS_NONINTERACTIVE") or os.environ.get("CI"):
+        return False
+    try:
+        return sys.stdin is not None and sys.stdin.isatty()
+    except Exception:
+        return False
 
 # Required scopes for full PM-OS functionality
 REQUIRED_SCOPES = [
@@ -60,16 +68,38 @@ def validate_scopes(token_file: str) -> tuple[bool, list]:
 
 
 def trigger_reauth(credentials_file: str, token_file: str) -> bool:
-    """Trigger OAuth flow with full scopes."""
+    """Trigger OAuth flow with full scopes.
+
+    Safety (PEP-276): the previous implementation removed token.json BEFORE the
+    interactive browser flow. In non-interactive boots that flow can never
+    complete, so a working token was destroyed and never rebuilt, breaking every
+    downstream Google sync. We now:
+      1. Refuse to run the destructive flow when non-interactive (browser can't open).
+      2. Back up the existing token before removing it, and restore it on failure.
+    """
+    if not _is_interactive():
+        print(
+            "Skipping OAuth re-auth: non-interactive session (browser flow unavailable). "
+            "Existing token left untouched. Run `python3 google_scope_validator.py --fix` "
+            "in a terminal to re-authenticate.",
+            file=sys.stderr,
+        )
+        return False
+
     if not os.path.exists(credentials_file):
         print(
             f"Error: Credentials file not found at {credentials_file}", file=sys.stderr
         )
         return False
 
+    backup_file = token_file + ".bak-pre-reauth"
+    backed_up = False
     try:
-        # Remove existing token to force full re-auth
+        # Back up the existing token before removing it, so a failed/cancelled
+        # flow can be rolled back instead of leaving the user with no token.
         if os.path.exists(token_file):
+            shutil.copy2(token_file, backup_file)
+            backed_up = True
             os.remove(token_file)
 
         flow = InstalledAppFlow.from_client_secrets_file(
@@ -85,6 +115,16 @@ def trigger_reauth(credentials_file: str, token_file: str) -> bool:
         return True
     except Exception as e:
         print(f"Error during re-authentication: {e}", file=sys.stderr)
+        # Roll back: restore the token we backed up so we never leave nothing.
+        if backed_up and not os.path.exists(token_file):
+            try:
+                shutil.copy2(backup_file, token_file)
+                print("Restored previous token.json after failed re-auth.", file=sys.stderr)
+            except Exception:
+                print(
+                    f"Could not auto-restore token; backup is at {backup_file}",
+                    file=sys.stderr,
+                )
         return False
 
 
@@ -102,17 +142,13 @@ def main():
     args = parser.parse_args()
 
     # Get paths from config
-    if not get_google_paths:
-        print("Error: config_loader not available, cannot resolve Google paths", file=sys.stderr)
-        return 1
-
-    google_paths = get_google_paths()
+    google_paths = config_loader.get_google_paths()
     token_file = google_paths["token"]
     credentials_file = google_paths["credentials"]
 
     # Check if token exists
     if not os.path.exists(token_file):
-        # Always report missing token, this is a failure, not noise
+        # Always report missing token — this is a failure, not noise
         print("Google token not found - authentication required")
         if args.fix:
             print("Triggering Google OAuth authentication...")

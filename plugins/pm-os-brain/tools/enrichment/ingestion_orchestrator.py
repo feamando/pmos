@@ -91,7 +91,7 @@ def _build_source_chains(resolved: Dict[str, Path]) -> Dict[str, Dict[str, Any]]
             "writer": str(common / "tools" / "brain" / "unified_brain_writer.py"),
             "writer_args": ["--source", "gdocs"],
             "inbox_dir": inbox / "GDocs",
-            "timeout": 180,
+            "timeout": 600,
             "needs_llm": True,
         },
         "slack": {

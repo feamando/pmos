@@ -56,53 +56,56 @@ export async function distributePmos(
   const bundleCommon = path.join(bundlePath, 'common')
   const targetCommon = path.join(targetPath, 'common')
 
-  logInfo('installer', `Distributing PM-OS from ${bundleCommon} to ${targetCommon}`)
-
-  if (!fs.existsSync(bundleCommon)) {
-    logError('installer', `Bundle common/ not found at ${bundleCommon}`)
-    return { success: false, message: 'Bundle common/ directory not found', duration: 0 }
-  }
-
   try {
-    // Count files first for progress reporting
-    let totalFiles = 0
-    const countDir = (dir: string) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.isDirectory()) countDir(path.join(dir, entry.name))
-        else totalFiles++
-      }
-    }
-    countDir(bundleCommon)
-
-    let copied = 0
-    const fileCount = copyRecursive(bundleCommon, targetCommon, (rel) => {
-      copied++
-      onProgress?.(copied, totalFiles)
-    })
-
-    // Verify manifest checksums (sample 10%)
-    const manifestPath = path.join(bundleCommon, 'MANIFEST.json')
+    let fileCount = 0
     let verifyOk = true
-    if (fs.existsSync(manifestPath)) {
-      try {
-        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
-        const entries = Object.entries(manifest) as [string, string][]
-        const sampleSize = Math.max(1, Math.ceil(entries.length * 0.1))
-        const sample = entries.sort(() => Math.random() - 0.5).slice(0, sampleSize)
 
-        for (const [file, expectedHash] of sample) {
-          const targetFile = path.join(targetCommon, file)
-          if (fs.existsSync(targetFile)) {
-            const actualHash = checksumFile(targetFile)
-            if (actualHash !== expectedHash) {
-              logError('installer', `Checksum mismatch: ${file}`)
-              verifyOk = false
+    // Legacy common/ distribution is OPTIONAL. The public/plugin-based bundle
+    // ships no common/ — tools/commands/pipelines live inside each plugin
+    // (bundle/plugins/ -> v5/plugins/). Only copy common/ if the bundle has it
+    // (older monorepo bundles); otherwise skip without failing the install.
+    if (fs.existsSync(bundleCommon)) {
+      logInfo('installer', `Distributing common/ from ${bundleCommon} to ${targetCommon}`)
+      let totalFiles = 0
+      const countDir = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          if (entry.isDirectory()) countDir(path.join(dir, entry.name))
+          else totalFiles++
+        }
+      }
+      countDir(bundleCommon)
+
+      let copied = 0
+      fileCount = copyRecursive(bundleCommon, targetCommon, (rel) => {
+        copied++
+        onProgress?.(copied, totalFiles)
+      })
+
+      // Verify manifest checksums (sample 10%)
+      const manifestPath = path.join(bundleCommon, 'MANIFEST.json')
+      if (fs.existsSync(manifestPath)) {
+        try {
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+          const entries = Object.entries(manifest) as [string, string][]
+          const sampleSize = Math.max(1, Math.ceil(entries.length * 0.1))
+          const sample = entries.sort(() => Math.random() - 0.5).slice(0, sampleSize)
+
+          for (const [file, expectedHash] of sample) {
+            const targetFile = path.join(targetCommon, file)
+            if (fs.existsSync(targetFile)) {
+              const actualHash = checksumFile(targetFile)
+              if (actualHash !== expectedHash) {
+                logError('installer', `Checksum mismatch: ${file}`)
+                verifyOk = false
+              }
             }
           }
+        } catch {
+          logInfo('installer', 'Manifest verification skipped (parse error)')
         }
-      } catch {
-        logInfo('installer', 'Manifest verification skipped (parse error)')
       }
+    } else {
+      logInfo('installer', 'No bundle/common (plugin-based bundle) — skipping legacy common/ distribution')
     }
 
     // Distribute plugins (bundle/plugins/ -> target/v5/plugins/)

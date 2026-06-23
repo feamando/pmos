@@ -17,10 +17,12 @@ Usage:
 """
 
 import logging
+import sys
 import threading
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 try:
@@ -37,8 +39,19 @@ except ImportError:
     try:
         from connector_bridge import get_auth, is_service_available
     except ImportError:
-        get_auth = None
-        is_service_available = None
+        # Fallback: add sibling pm-os-base core to the path (mirrors the
+        # daily_context_updater bootstrap). Without this, get_auth stays None
+        # and every token-only source (e.g. Jira) silently skips.
+        try:
+            _PB_CORE = (
+                Path(__file__).resolve().parent.parent.parent.parent
+                / "pm-os-base" / "tools" / "core"
+            )
+            sys.path.insert(0, str(_PB_CORE))
+            from connector_bridge import get_auth, is_service_available
+        except ImportError:
+            get_auth = None
+            is_service_available = None
 
 logger = logging.getLogger(__name__)
 
@@ -747,8 +760,10 @@ class JiraContextSource(ContextSource):
         jql = f"{project_clause}updated >= '{since_str}' ORDER BY updated DESC"
 
         try:
+            # /rest/api/3/search was removed by Atlassian (HTTP 410). Use the
+            # replacement /rest/api/3/search/jql (CHANGE-2046).
             response = requests.get(
-                f"{base_url}/rest/api/3/search",
+                f"{base_url}/rest/api/3/search/jql",
                 params={"jql": jql, "maxResults": 50, "fields": "summary,status,assignee,priority,updated"},
                 auth=(user_email, auth.token),
                 timeout=30,

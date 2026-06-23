@@ -25,6 +25,7 @@ import { runInstallation } from './installer/orchestrator'
 import { ensureVenv } from './installer/venv-ensure'
 import { logInfo, logError } from './installer/logger'
 import { logSessionStart, logMachineInfo, logPmosVersion, cleanupOldTelemetry } from './telemetry/telemetry-logger'
+import { initVoiceFlow } from './voice/voice-flow'
 import type { HealthStatus, SyncStatus, SyncConfig } from '../shared/types'
 
 let mainWindow: BrowserWindow | null = null
@@ -295,6 +296,9 @@ if (!gotTheLock) {
 
     registerIpcHandlers()
     createTray()
+
+    // Voice Flow: Alt+R / Alt+S global hotkeys → Whisper → Haiku → Brain → clipboard
+    initVoiceFlow(() => mainWindow)
 
     // v0.10: Telemetry startup
     cleanupOldTelemetry()

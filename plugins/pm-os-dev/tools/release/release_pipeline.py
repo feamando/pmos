@@ -532,6 +532,20 @@ class ReleaseOrchestrator:
             if clone_result.returncode != 0:
                 return (False, f"Clone failed: {clone_result.stderr}")
 
+            # Guard: the tag must contain rendered commands. The default branch keeps
+            # .claude/commands runtime-generated and partially gitignored, so a naive
+            # tag-of-default-branch ships a commands-less release (the 5.0.x bug).
+            commands_dir = Path(tmp) / ".claude" / "commands"
+            command_files = list(commands_dir.glob("*.md")) if commands_dir.exists() else []
+            if len(command_files) < 50:
+                return (
+                    False,
+                    f"Refusing to tag {tag_name}: tree has only {len(command_files)} "
+                    f"command files in .claude/commands (expected 50+). The release branch "
+                    f"must materialize commands (run command_sync and commit) before tagging, "
+                    f"otherwise 'pm-os init' installs without commands.",
+                )
+
             tag_result = _run(["git", "tag", "-a", tag_name, "-m", f"Release {self.version}"], cwd=tmp)
             if tag_result.returncode != 0:
                 return (False, f"Tag creation failed: {tag_result.stderr}")

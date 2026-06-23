@@ -12,10 +12,22 @@ Usage:
 
 import logging
 import re
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+# Bootstrap import path when run directly as a script (python3 feature_engine.py).
+# Adds the plugin's tools/ dir so `from feature.x import ...` resolves, and the
+# sibling pm-os-base tools/ for shared core modules. No-op when imported as a
+# package (pm_os_cce.tools.feature.feature_engine), since those imports win first.
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+_BASE_TOOLS_DIR = _TOOLS_DIR.parent.parent / "pm-os-base" / "tools"
+if _BASE_TOOLS_DIR.exists() and str(_BASE_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_BASE_TOOLS_DIR))
 
 try:
     from pm_os_base.tools.core.config_loader import get_config
@@ -2127,3 +2139,126 @@ class FeatureEngine:
             "success": False,
             "message": "Failed to generate Cowork project file",
         }
+
+
+# ========== CLI Entrypoint ==========
+
+# Known artifact types. add_artifact() itself is permissive (any key is
+# accepted), but the CLI validates against this set to catch typos and to
+# advertise the supported types in --help. Keep in sync with the labels in
+# _update_context_references().
+KNOWN_ARTIFACT_TYPES = [
+    "jira_epic",
+    "figma",
+    "confluence_page",
+    "wireframes_url",
+    "one_pager",
+    "gdocs",
+    "prd",
+    "business_case",
+    "analytics",
+    "prototype",
+    "meeting_notes",
+    "stakeholder_approval",
+    "engineering_estimate",
+    "other",
+]
+
+
+def _cli_attach(engine: "FeatureEngine", args) -> int:
+    """Handle `attach`: associate an external artifact with a feature."""
+    artifact_type = args.type
+    if artifact_type not in KNOWN_ARTIFACT_TYPES and not args.force:
+        print(
+            f"Error: unknown artifact type '{artifact_type}'.\n"
+            f"Known types: {', '.join(KNOWN_ARTIFACT_TYPES)}\n"
+            f"Use --force to attach an arbitrary type anyway."
+        )
+        return 2
+
+    ok = engine.attach_artifact(args.slug, artifact_type, args.url)
+    if not ok:
+        print(
+            f"Error: could not attach artifact. Feature '{args.slug}' not found "
+            f"or its feature-state.yaml is unreadable."
+        )
+        return 1
+
+    print(f"Attached {artifact_type} -> {args.slug}")
+    print(f"  URL: {args.url}")
+    print("  Updated: feature-state.yaml (artifacts) + context References section")
+    return 0
+
+
+def _cli_artifacts(engine: "FeatureEngine", args) -> int:
+    """Handle `artifacts`: list artifacts attached to a feature."""
+    feature_path = engine._find_feature(args.slug)
+    if not feature_path:
+        print(f"Error: feature '{args.slug}' not found.")
+        return 1
+    state = FeatureState.load(feature_path)
+    if not state:
+        print(f"Error: could not load state for '{args.slug}'.")
+        return 1
+
+    artifacts = {k: v for k, v in (state.artifacts or {}).items() if v}
+    if not artifacts:
+        print(f"No artifacts attached to '{args.slug}'.")
+        return 0
+
+    print(f"Artifacts for '{args.slug}':")
+    for atype, url in artifacts.items():
+        print(f"  {atype:<22} {url}")
+    return 0
+
+
+def main(argv=None) -> int:
+    """CLI for the feature engine.
+
+    Subcommands implemented here are the ones invoked directly from
+    commands/feature.md. `attach` and `artifacts` are first-class artifact
+    management commands.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        prog="feature_engine.py",
+        description="PM-OS CCE Feature Engine CLI",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_attach = sub.add_parser(
+        "attach", help="Attach an external artifact (URL) to a feature"
+    )
+    p_attach.add_argument("slug", help="Feature slug")
+    p_attach.add_argument(
+        "--type",
+        required=True,
+        help=f"Artifact type. Known: {', '.join(KNOWN_ARTIFACT_TYPES)}",
+    )
+    p_attach.add_argument("--url", required=True, help="URL or path to the artifact")
+    p_attach.add_argument(
+        "--force",
+        action="store_true",
+        help="Allow an artifact type outside the known set",
+    )
+
+    p_artifacts = sub.add_parser(
+        "artifacts", help="List artifacts attached to a feature"
+    )
+    p_artifacts.add_argument("slug", help="Feature slug")
+
+    args = parser.parse_args(argv)
+    engine = FeatureEngine()
+
+    if args.command == "attach":
+        return _cli_attach(engine, args)
+    if args.command == "artifacts":
+        return _cli_artifacts(engine, args)
+
+    parser.print_help()
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
